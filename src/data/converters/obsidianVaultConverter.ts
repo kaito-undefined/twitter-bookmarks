@@ -38,7 +38,7 @@ async function handleFile(filePath: string): Promise<dataArrayFileType> {
     const content = await readFile(filePath, "utf-8");
     const lines = content.trim().split(/\r?\n/).map(line => line.trim()).filter(line => line !== "");
     let data: dataArrayFileType = [];
-    if (lines.length % 2 === 0) {
+    if (lines.length % 2 === 0 && titleRegex.test(lines[0])) {
         for (let i = 0; i < lines.length; i += 2) {
             const titleMatch = lines[i].match(titleRegex);
             if (!titleMatch) {
@@ -96,7 +96,7 @@ export default async function obsidianVaultConverter(append: boolean = false): P
                 }
                 existingCategory.data = [...existingCategory.data, ...item.data];
             }
-            await writeFile("src/data/bookmarks.json", JSON.stringify(jsonData));
+            await writeFile("src/data/bookmarks.json", JSON.stringify({ obsidianVault: { directory, converter, data: jsonData } }));
         } else {
             await writeFile("src/data/bookmarks.json", JSON.stringify({ obsidianVault: { directory, converter, data } }));
         }
